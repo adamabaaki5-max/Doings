@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Solar System</title>
+  <script src="script/aframe.min.js"></script>
+  <script>
+    // Planet orbit component
+    AFRAME.registerComponent("orbit", {
+      schema: { radius: { type: "number" }, speed: { type: "number" } },
+      tick: function(time) {
+        const angle = time * 0.0001 * this.data.speed;
+        this.el.setAttribute("position", {
+          x: Math.cos(angle) * this.data.radius,
+          y: Math.sin(angle * 0.5) * this.data.radius * 0.05, // slight vertical tilt
+          z: Math.sin(angle) * this.data.radius
+        });
+      }
+    });
+
+    // Planet spin component
+    AFRAME.registerComponent("spin", {
+      schema: { speed: { type: "number", default: 1 } },
+      tick: function(time, timeDelta) {
+        const rotation = this.el.getAttribute("rotation");
+        this.el.setAttribute("rotation", {
+          x: rotation.x,
+          y: rotation.y + this.data.speed * (timeDelta / 1000),
+          z: rotation.z
+        });
+      }
+    });
+
+    // Orbit plane rotation (dynamic 3D effect)
+    AFRAME.registerComponent("orbit-plane-spin", {
+      schema: { speed: { type: "number", default: 0.01 } },
+      tick: function(time, timeDelta) {
+        const rotation = this.el.getAttribute("rotation");
+        this.el.setAttribute("rotation", {
+          x: rotation.x,
+          y: rotation.y + this.data.speed * (timeDelta / 1000),
+          z: rotation.z
+        });
+      }
+    });
+  </script>
+</head>
+
+<body style="margin:0; overflow:hidden; background:black">
+  <a-scene background="color:black">
+
+    <!-- Assets -->
+    <a-assets>
+      <img id="stars" src="texture/2k_stars_milky_way.jpg">
+      <img id="sun-tex" src="texture/2k_sun.jpg">
+      <img id="mercury-tex" src="texture/2k_mercury.jpg">
+      <img id="venus-tex" src="texture/2k_venus_surface.jpg">
+      <img id="earth-tex" src="texture/2k_earth_daymap.jpg">
+      <img id="earth-norm" src="texture/2k_earth_normal_map.tif">
+      <img id="mars-tex" src="texture/2k_mars.jpg">
+      <img id="jupiter-tex" src="texture/2k_jupiter.jpg">
+      <img id="saturn-tex" src="texture/2k_saturn.jpg">
+      <img id="saturn-ring-tex" src="texture/2k_saturn_ring_alpha.png">
+      <img id="uranus-tex" src="texture/2k_uranus.jpg">
+      <img id="neptune-tex" src="texture/2k_neptune.jpg">
+      <img id="moon-tex" src="texture/2k_moon.jpg">
+    </a-assets>
+
+    <!-- Sky -->
+    <a-sky src="#stars"></a-sky>
+
+    <!-- Sun -->
+    <a-sphere src="#sun-tex" radius="4" position="0 0 0" material="shader: flat"
+              animation="property: rotation; to:0 360 0; loop:true; dur:20000">
+      <a-light type="point" intensity="2" distance="150"></a-light>
+    </a-sphere>
+
+    <!-- White Orbit Paths for Planets -->
+    <a-entity orbit-plane-spin="speed:0.002">
+      <a-torus radius="7" radius-tubular="0.05" rotation="-87 0 0" color="#ffffff" opacity="0.85" transparent="true"></a-torus>
+    </a-entity>
+    <a-entity orbit-plane-spin="speed:0.0015">
+      <a-torus radius="11" radius-tubular="0.05" rotation="-88 0 0" color="#ffffff" opacity="0.85" transparent="true"></a-torus>
+    </a-entity>
+    <a-entity orbit-plane-spin="speed:0.001">
+      <a-torus radius="16" radius-tubular="0.05" rotation="-86 0 0" color="#ffffff" opacity="0.85" transparent="true"></a-torus>
+    </a-entity>
+    <a-entity orbit-plane-spin="speed:0.0008">
+      <a-torus radius="21" radius-tubular="0.05" rotation="-87.5 0 0" color="#ffffff" opacity="0.85" transparent="true"></a-torus>
+    </a-entity>
+    <a-entity orbit-plane-spin="speed:0.0006">
+      <a-torus radius="32" radius-tubular="0.05" rotation="-86.5 0 0" color="#ffffff" opacity="0.8" transparent="true"></a-torus>
+    </a-entity>
+    <a-entity orbit-plane-spin="speed:0.0004">
+      <a-torus radius="45" radius-tubular="0.05" rotation="-87 0 0" color="#ffffff" opacity="0.8" transparent="true"></a-torus>
+    </a-entity>
+    <a-entity orbit-plane-spin="speed:0.0003">
+      <a-torus radius="55" radius-tubular="0.05" rotation="-86 0 0" color="#ffffff" opacity="0.8" transparent="true"></a-torus>
+    </a-entity>
+    <a-entity orbit-plane-spin="speed:0.0002">
+      <a-torus radius="65" radius-tubular="0.05" rotation="-85 0 0" color="#ffffff" opacity="0.8" transparent="true"></a-torus>
+    </a-entity>
+
+    <!-- Planets -->
+    <a-entity orbit="radius:7; speed:4">
+      <a-sphere src="#mercury-tex" radius="1" spin="speed:0.1"></a-sphere>
+    </a-entity>
+
+    <a-entity orbit="radius:11; speed:2.2">
+      <a-sphere src="#venus-tex" radius="1.5" spin="speed:0.05"></a-sphere>
+    </a-entity>
+
+    <a-entity orbit="radius:16; speed:1.5">
+      <a-sphere src="#earth-tex" normal-map="#earth-norm" radius="2" spin="speed:0.5">
+        
+        <!-- Moon orbit path -->
+        <a-torus radius="2" radius-tubular="0.03" rotation="-90 0 0" color="#ffffff" opacity="0.7" transparent="true"></a-torus>
+        
+        <!-- Moon itself -->
+        <a-entity orbit="radius:2; speed:2">
+          <a-sphere src="#moon-tex" radius="0.5" spin="speed:0.8"></a-sphere>
+        </a-entity>
+        
+      </a-sphere>
+    </a-entity>
+
+    <a-entity orbit="radius:21; speed:1">
+      <a-sphere src="#mars-tex" radius="1.2" spin="speed:0.4"></a-sphere>
+    </a-entity>
+
+    <a-entity orbit="radius:32; speed:0.5">
+      <a-sphere src="#jupiter-tex" radius="4" spin="speed:2"></a-sphere>
+    </a-entity>
+
+    <a-entity orbit="radius:45; speed:0.35">
+      <a-sphere src="#saturn-tex" radius="3.5" spin="speed:1.5"></a-sphere>
+      <a-ring src="#saturn-ring-tex" radius-inner="4" radius-outer="6"
+              rotation="-90 0 0" material="transparent:true; side:double"></a-ring>
+    </a-entity>
+
+    <a-entity orbit="radius:55; speed:0.25">
+      <a-sphere src="#uranus-tex" radius="3" spin="speed:1.2"></a-sphere>
+    </a-entity>
+
+    <a-entity orbit="radius:65; speed:0.2">
+      <a-sphere src="#neptune-tex" radius="3" spin="speed:1"></a-sphere>
+    </a-entity>
+
+    <!-- Camera slightly closer for better screen visibility -->
+    <a-entity position="0 35 90" rotation="-20 0 0">
+      <a-camera wasd-controls look-controls></a-camera>
+    </a-entity>
+
+  </a-scene>
+</body>
+</html>
